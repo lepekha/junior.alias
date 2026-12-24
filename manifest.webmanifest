@@ -1,0 +1,12 @@
+{
+  "name": "Junior Alias",
+  "short_name": "Junior Alias",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#BFE6FF",
+  "theme_color": "#BFE6FF",
+  "icons": [
+    { "src": "images/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
