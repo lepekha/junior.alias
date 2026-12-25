@@ -46,12 +46,12 @@ test('a mixed game takes every category evenly and starts with unseen cards', ()
   const shown = new Set([...CARDS.animals, ...CARDS.food.slice(0, 30)]);
   const deck = new MixedDeck(Object.values(CARDS), shown);
   const upcoming = deck.upcoming(6);
-  const drawn = Array.from({ length: 160 }, () => deck.draw());
+  const drawn = Array.from({ length: 360 }, () => deck.draw());
   assert.deepEqual(drawn.slice(0, 6), upcoming);
-  assert.equal(new Set(drawn).size, 160);
-  for (let i = 0; i < 160; i += 4) assert.equal(new Set(drawn.slice(i, i + 4).map(categoryOf)).size, 4);
-  assert.ok(drawn.slice(0, 40).every((card) => categoryOf(card) === 'animals' || !shown.has(card)));
-  const orders = new Set(Array.from({ length: 40 }, (_, i) => drawn.slice(i * 4, i * 4 + 4).map(categoryOf).join()));
+  assert.equal(new Set(drawn).size, 360);
+  for (let i = 0; i < 360; i += 9) assert.equal(new Set(drawn.slice(i, i + 9).map(categoryOf)).size, 9);
+  assert.ok(drawn.slice(0, 90).every((card) => categoryOf(card) === 'animals' || !shown.has(card)));
+  const orders = new Set(Array.from({ length: 40 }, (_, i) => drawn.slice(i * 9, i * 9 + 9).map(categoryOf).join()));
   assert.ok(orders.size > 5);
 });
 
@@ -69,7 +69,7 @@ test('a mixed game starts a new cycle only in one category', () => {
   markShown('cat');
   assert.deepEqual([...shownCards], ['apple', 'cat']);
   settings.hiddenCards = [...CARDS.home];
-  assert.equal(cardGroupsInGame().length, 3);
+  assert.equal(cardGroupsInGame().length, 8);
   settings.hiddenCards = [];
   settings.isMixed = false;
   shownCards.clear();
@@ -178,7 +178,7 @@ test('shown cards start over after a full cycle', () => {
 });
 
 test('broken saved settings fall back to defaults', () => {
-  const clean = cleanSettings({ roundDuration: 7, teams: [{ animal: 'cat' }, { animal: 'cat' }], categories: ['home', 'toys'], isSoundOn: false });
+  const clean = cleanSettings({ roundDuration: 7, teams: [{ animal: 'cat' }, { animal: 'cat' }], categories: ['home', 'fairyTales'], isSoundOn: false });
   assert.equal(clean.roundDuration, 60);
   assert.equal(clean.teams.length, 2);
   assert.deepEqual(clean.categories, ['home']);
@@ -196,7 +196,7 @@ test('plurals and numbered places', () => {
 
 test('every card has pictures and a word in every language', () => {
   const cards = Object.values(CARDS).flat();
-  assert.equal(new Set(cards).size, 160);
+  assert.equal(new Set(cards).size, 360);
   for (const card of cards) {
     for (const folder of ['cards', 'cards/small']) {
       assert.ok(existsSync(new URL(`../images/${folder}/${card}.webp`, import.meta.url)), card);

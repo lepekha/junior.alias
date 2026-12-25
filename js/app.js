@@ -256,11 +256,13 @@ function categoryScreen(category) {
     h('p', { class: 'hint' }, text('cards.hint')),
     h('div', { class: 'count-row' }, count, showAll),
     h('div', { class: 'card-grid' }, cards.map((card, index) => h('label', { class: 'card-tile' }, boxes[index],
-      h('span', {}, cardImage(card, true), h('b', {}, cardWord(card)),
+      h('span', {}, cardImage(card, true), h('b', { style: `--letters: ${longestWord(cardWord(card))}` }, cardWord(card)),
         h('small', { class: 'shown' }, text('cards.inPlay')), h('small', { class: 'hidden' }, text('cards.hidden')),
         h('i', {}, icon('check')))))),
   ]);
 }
+
+const longestWord = (words) => Math.max(...words.split(/[ -]/).map((word) => word.length));
 
 // Game
 

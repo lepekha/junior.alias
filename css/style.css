@@ -327,6 +327,11 @@ h1 { font-size: 3.4rem; font-weight: 900; line-height: 1.15; }
 .food { --tile: #FFE1DD; }
 .transport { --tile: #DDE8FF; }
 .tile.home { --tile: #FFF3C9; }
+.toys { --tile: #F5E6D6; }
+.nature { --tile: #D6F2DC; }
+.clothes { --tile: #E6DDF8; }
+.tools { --tile: #D8EEF3; }
+.hobby { --tile: #FFDCEB; }
 
 .avatar {
   display: block;
@@ -422,6 +427,7 @@ h1 { font-size: 3.4rem; font-weight: 900; line-height: 1.15; }
 .count-row strong { font-weight: 800; }
 .text-button { min-height: 4.4rem; color: var(--blue); font-size: 1.6rem; font-weight: 800; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.8rem; }
+.card-tile { container-type: inline-size; }
 .card-tile > span {
   display: flex;
   flex-direction: column;
@@ -437,7 +443,8 @@ h1 { font-size: 3.4rem; font-weight: 900; line-height: 1.15; }
   text-align: center;
 }
 .card-tile img { width: 6.6rem; height: 6.6rem; opacity: 0.35; }
-.card-tile b { font-size: 1.6rem; font-weight: 800; overflow-wrap: anywhere; }
+/* A long word gets smaller instead of breaking in the middle. */
+.card-tile b { font-size: min(1.6rem, (100cqw - 1.6rem) / (var(--letters) * 0.68)); font-weight: 800; overflow-wrap: anywhere; }
 .card-tile small { font-size: 1.3rem; }
 .card-tile i {
   position: absolute;
