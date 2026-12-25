@@ -332,6 +332,9 @@ h1 { font-size: 3.4rem; font-weight: 900; line-height: 1.15; }
 .clothes { --tile: #E6DDF8; }
 .tools { --tile: #D8EEF3; }
 .hobby { --tile: #FFDCEB; }
+.sea { --tile: #CFEAF7; }
+.jobs { --tile: #FFE4C4; }
+.fairyTales { --tile: #ECE8F5; }
 
 .avatar {
   display: block;
