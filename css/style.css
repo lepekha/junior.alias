@@ -378,7 +378,8 @@ h1 { font-size: 3.4rem; font-weight: 900; line-height: 1.15; }
   white-space: nowrap;
 }
 
-.categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.8rem; }
+.categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+.category.mixed { grid-column: span 2; }
 .category span {
   display: flex;
   flex-direction: column;
@@ -392,9 +393,10 @@ h1 { font-size: 3.4rem; font-weight: 900; line-height: 1.15; }
   font-size: 1.5rem;
   font-weight: 800;
 }
+.category i { display: flex; gap: 0.4rem; }
 .category img { width: 4.4rem; height: 4.4rem; }
 .category input:checked + span { border-color: var(--blue); background: var(--blue-light); }
-.category input:checked + span img { animation: bounce 0.45s; }
+.category input:checked + span i { animation: bounce 0.45s; }
 .warning { padding: 0.8rem 1.6rem; border-radius: 1.8rem; background: #fff; color: var(--red); font-size: 1.5rem; text-align: center; }
 
 /* Categories */
@@ -612,6 +614,7 @@ dialog::backdrop { background: rgb(23 48 87 / 0.35); animation: fade 0.3s; }
 
 @media (max-height: 520px) and (orientation: landscape) {
   .column { max-width: 90rem; }
+  .categories { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .home .column { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0 3rem; }
   .home .corner { position: absolute; top: calc(1.2rem + env(safe-area-inset-top)); right: max(2.4rem, env(safe-area-inset-right)); }
   .home .middle { grid-column: 1; gap: 1rem; }

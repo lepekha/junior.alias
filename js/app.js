@@ -3,7 +3,7 @@ import { confetti, h, icon, reduceMotion, replay, svg } from './dom.js';
 import { keepScreenOn, play, prepareSounds } from './feedback.js';
 import { Game, MIN_TEAMS, TEAM_ANIMALS } from './game.js';
 import {
-  CARDS, CATEGORIES, LANGUAGES, ROUND_DURATIONS, TARGET_SCORES, cardWord, cardsInGame, isHidden, language, markShown,
+  CARDS, CATEGORIES, LANGUAGES, ROUND_DURATIONS, TARGET_SCORES, cardGroupsInGame, cardWord, isHidden, language, markShown,
   saveSettings, settings, shownCards, teamName, text, visibleCount,
 } from './store.js';
 
@@ -154,25 +154,38 @@ function setupScreen() {
       }), h('span', {}, format(value)))));
 
   const checkCards = () => {
-    const canStart = cardsInGame().length > 0;
+    const canStart = cardGroupsInGame().length > 0;
     start.disabled = !canStart;
     warning.hidden = canStart;
   };
 
-  const categories = CATEGORIES.map((category) => h('label', { class: 'category' },
-    h('input', {
-      type: 'checkbox', checked: settings.categories.includes(category),
-      onchange: (event) => {
-        settings.categories = CATEGORIES.filter((id) =>
-          (id === category ? event.target.checked : settings.categories.includes(id)));
-        saveSettings();
-        checkCards();
-      },
-    }),
-    h('span', {}, h('img', { src: `images/category_${category}.svg`, alt: '' }), text(`category.${category}`))));
+  const boxes = {};
+  const categoryTile = (id, images, onchange) => {
+    boxes[id] = h('input', { type: 'checkbox', onchange: () => {
+      onchange(boxes[id].checked);
+      saveSettings();
+      showSelection();
+    } });
+    return h('label', { class: `category ${id}` }, boxes[id], h('span', {},
+      h('i', {}, images.map((image) => h('img', { src: `images/category_${image}.svg`, alt: '' }))), text(`category.${id}`)));
+  };
+  const showSelection = () => {
+    boxes.mixed.checked = settings.isMixed;
+    for (const id of CATEGORIES) boxes[id].checked = !settings.isMixed && settings.categories.includes(id);
+    checkCards();
+  };
+  const categories = [
+    // Turning it off brings the earlier selection back.
+    categoryTile('mixed', CATEGORIES, (isOn) => { settings.isMixed = isOn; }),
+    ...CATEGORIES.map((category) => categoryTile(category, [category], (isOn) => {
+      const selected = settings.isMixed ? [] : settings.categories;
+      settings.isMixed = false;
+      settings.categories = CATEGORIES.filter((id) => (id === category ? isOn : selected.includes(id)));
+    })),
+  ];
 
   showTeams();
-  checkCards();
+  showSelection();
   return page(text('newGame'), '', [
     sectionTitle(text('setup.teams')), teams,
     h('div', { class: 'panel' },
@@ -190,7 +203,7 @@ function startGame() {
   prepareSounds();
   game = new Game({
     teams: settings.teams.map((team) => ({ animal: team.animal, name: teamName(team) })),
-    cards: cardsInGame(),
+    cardGroups: cardGroupsInGame(),
     shown: shownCards,
     rules: { roundDuration, targetScore, showsWord, skipCostsPoint, lastWordIsUntimed },
     onEvent: play,

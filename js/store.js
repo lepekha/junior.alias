@@ -26,6 +26,8 @@ const DEFAULTS = {
   skipCostsPoint: false,
   lastWordIsUntimed: false,
   categories: ['animals', 'food'],
+  // Plays with every category evenly. The selection above stays saved for when this is turned off.
+  isMixed: false,
   hiddenCards: [],
 };
 
@@ -53,7 +55,7 @@ export function cleanSettings(saved) {
   if (saved.language in LANGUAGES) result.language = saved.language;
   if (ROUND_DURATIONS.includes(saved.roundDuration)) result.roundDuration = saved.roundDuration;
   if (TARGET_SCORES.includes(saved.targetScore)) result.targetScore = saved.targetScore;
-  for (const key of ['isSoundOn', 'isVibrationOn', 'showsWord', 'skipCostsPoint', 'lastWordIsUntimed']) {
+  for (const key of ['isSoundOn', 'isVibrationOn', 'showsWord', 'skipCostsPoint', 'lastWordIsUntimed', 'isMixed']) {
     if (typeof saved[key] === 'boolean') result[key] = saved[key];
   }
   if (Array.isArray(saved.categories)) result.categories = CATEGORIES.filter((id) => saved.categories.includes(id));
@@ -94,14 +96,18 @@ export const teamName = (team) => team.name || text(`team.${team.animal}`);
 export const isHidden = (card) => settings.hiddenCards.includes(card);
 export const visibleCount = (category) => CARDS[category].filter((card) => !isHidden(card)).length;
 
-/** Cards of the selected categories that parents have not hidden. */
-export function cardsInGame() {
-  return settings.categories.flatMap((category) => CARDS[category]).filter((card) => !isHidden(card));
+/** Cards of the selected categories that parents have not hidden. A mixed game takes them from every category evenly. */
+export function cardGroupsInGame() {
+  const groups = settings.isMixed ? Object.values(CARDS) : [settings.categories.flatMap((category) => CARDS[category])];
+  return groups.map((cards) => cards.filter((card) => !isHidden(card))).filter((cards) => cards.length);
 }
 
 export function markShown(card) {
   // A card comes back only when the whole selection has been shown, so a new cycle starts here.
-  if (shownCards.has(card)) for (const other of cardsInGame()) shownCards.delete(other);
+  // In a mixed game every category has a cycle of its own.
+  if (shownCards.has(card)) {
+    for (const other of cardGroupsInGame().find((cards) => cards.includes(card)) ?? [card]) shownCards.delete(other);
+  }
   shownCards.add(card);
   save('shownCards', [...shownCards]);
 }

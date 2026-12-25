@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { CARDS, TEXTS } from '../js/data.js';
-import { Deck, Game } from '../js/game.js';
-import { cardsInGame, cleanSettings, markShown, settings, shownCards, text } from '../js/store.js';
+import { Deck, Game, MixedDeck } from '../js/game.js';
+import { cardGroupsInGame, cleanSettings, markShown, settings, shownCards, text } from '../js/store.js';
 
 const RULES = { roundDuration: 30, targetScore: 3, showsWord: true, skipCostsPoint: false, lastWordIsUntimed: false };
 
@@ -12,7 +12,7 @@ function makeGame(rules = {}) {
   const events = [];
   const game = new Game({
     teams: [{ animal: 'cat' }, { animal: 'hare' }],
-    cards: CARDS.animals,
+    cardGroups: [CARDS.animals],
     rules: { ...RULES, ...rules },
     onEvent: (event) => events.push(event),
     now: () => clock.time,
@@ -37,6 +37,42 @@ test('cards of earlier games come last and never twice in a row', () => {
     assert.deepEqual(new Set(drawn.slice(1, 3)), new Set(['a', 'b']));
     drawn.forEach((card, index) => assert.notEqual(card, drawn[index + 1]));
   }
+});
+
+const categoryOf = (card) => Object.keys(CARDS).find((category) => CARDS[category].includes(card));
+
+test('a mixed game takes every category evenly and starts with unseen cards', () => {
+  // Animals have all been seen, but they still come up.
+  const shown = new Set([...CARDS.animals, ...CARDS.food.slice(0, 30)]);
+  const deck = new MixedDeck(Object.values(CARDS), shown);
+  const upcoming = deck.upcoming(6);
+  const drawn = Array.from({ length: 160 }, () => deck.draw());
+  assert.deepEqual(drawn.slice(0, 6), upcoming);
+  assert.equal(new Set(drawn).size, 160);
+  for (let i = 0; i < 160; i += 4) assert.equal(new Set(drawn.slice(i, i + 4).map(categoryOf)).size, 4);
+  assert.ok(drawn.slice(0, 40).every((card) => categoryOf(card) === 'animals' || !shown.has(card)));
+  const orders = new Set(Array.from({ length: 40 }, (_, i) => drawn.slice(i * 4, i * 4 + 4).map(categoryOf).join()));
+  assert.ok(orders.size > 5);
+});
+
+test('a category with few open cards does not repeat too often', () => {
+  const deck = new MixedDeck([CARDS.animals, ['chair', 'bed']]);
+  const drawn = Array.from({ length: 4200 }, () => deck.draw());
+  const few = drawn.filter((card) => card === 'chair' || card === 'bed').length;
+  assert.ok(few > 100 && few < 320, few);
+});
+
+test('a mixed game starts a new cycle only in one category', () => {
+  settings.isMixed = true;
+  shownCards.clear();
+  [...CARDS.animals, 'apple'].forEach(markShown);
+  markShown('cat');
+  assert.deepEqual([...shownCards], ['apple', 'cat']);
+  settings.hiddenCards = [...CARDS.home];
+  assert.equal(cardGroupsInGame().length, 3);
+  settings.hiddenCards = [];
+  settings.isMixed = false;
+  shownCards.clear();
 });
 
 test('one card can be played over and over', () => {
@@ -134,7 +170,7 @@ test('the turn passes and a score never goes below zero', () => {
 });
 
 test('shown cards start over after a full cycle', () => {
-  const cards = cardsInGame();
+  const cards = cardGroupsInGame().flat();
   cards.forEach(markShown);
   assert.equal(shownCards.size, cards.length);
   markShown(cards[0]);

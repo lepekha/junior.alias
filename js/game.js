@@ -44,23 +44,50 @@ export class Deck {
     this.lastDrawn = this.pile.pop();
     return this.lastDrawn;
   }
+}
+
+/**
+ * Takes one card from every group in a random order, then goes around again.
+ * Each group has its own deck, so its cards don't repeat until all of them have been shown.
+ */
+export class MixedDeck {
+  constructor(groups, shown) {
+    this.decks = groups.filter((cards) => cards.length).map((cards) => new Deck(cards, shown));
+    this.next = [];
+  }
+
+  draw() {
+    this.#fill(1);
+    return this.next.shift();
+  }
 
   /** The next cards, so their pictures can be loaded in advance. */
   upcoming(count) {
-    return this.pile.slice(-count).reverse();
+    this.#fill(count);
+    return this.next.slice(0, count);
+  }
+
+  #fill(count) {
+    const largest = Math.max(...this.decks.map((deck) => deck.cards.length));
+    while (this.next.length < count) {
+      // A group with few cards sits out some of the turns, or its cards would come back too often.
+      const turn = this.decks.filter((deck) => Math.random() * largest < deck.cards.length);
+      this.next.push(...shuffled(turn).map((deck) => deck.draw()));
+    }
   }
 }
 
 /** One game: whose turn it is, the current card, the points, the phases and the timer. */
 export class Game {
   /**
+   * cardGroups: lists of cards that are played evenly
    * rules: { roundDuration, targetScore, showsWord, skipCostsPoint, lastWordIsUntimed }
    * phase: ready (the device is passed on), playing, paused, timeUp, roundResult, winner
    */
-  constructor({ teams, cards, shown, rules, onEvent = () => {}, onCardShown = () => {}, now = () => performance.now() }) {
+  constructor({ teams, cardGroups, shown, rules, onEvent = () => {}, onCardShown = () => {}, now = () => performance.now() }) {
     this.rules = rules;
     this.scores = teams.map((team) => ({ team, points: 0, guessedCards: 0 }));
-    this.deck = new Deck(cards, shown);
+    this.deck = new MixedDeck(cardGroups, shown);
     this.card = this.deck.draw();
     this.currentIndex = 0;
     this.entries = [];
