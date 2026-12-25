@@ -393,10 +393,9 @@ h1 { font-size: 3.4rem; font-weight: 900; line-height: 1.15; }
   font-size: 1.5rem;
   font-weight: 800;
 }
-.category i { display: flex; gap: 0.4rem; }
 .category img { width: 4.4rem; height: 4.4rem; }
 .category input:checked + span { border-color: var(--blue); background: var(--blue-light); }
-.category input:checked + span i { animation: bounce 0.45s; }
+.category input:checked + span img { animation: bounce 0.45s; }
 .warning { padding: 0.8rem 1.6rem; border-radius: 1.8rem; background: #fff; color: var(--red); font-size: 1.5rem; text-align: center; }
 
 /* Categories */

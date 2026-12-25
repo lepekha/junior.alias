@@ -74,7 +74,7 @@ def main():
 
     for group in ("Teams", "Rules", "Categories"):
         for svg in (ASSETS / group).glob("*/*.svg"):
-            if group != "Categories" or svg.stem.removeprefix("category_") in cards:
+            if group != "Categories" or svg.stem.removeprefix("category_") in [*cards, "mixed"]:
                 shutil.copy(svg, WEB / "images" / svg.name)
     (WEB / "sounds").mkdir(exist_ok=True)
     for sound in (IOS / "Resources" / "Sounds").glob("*.wav"):

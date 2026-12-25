@@ -160,14 +160,14 @@ function setupScreen() {
   };
 
   const boxes = {};
-  const categoryTile = (id, images, onchange) => {
+  const categoryTile = (id, onchange) => {
     boxes[id] = h('input', { type: 'checkbox', onchange: () => {
       onchange(boxes[id].checked);
       saveSettings();
       showSelection();
     } });
     return h('label', { class: `category ${id}` }, boxes[id], h('span', {},
-      h('i', {}, images.map((image) => h('img', { src: `images/category_${image}.svg`, alt: '' }))), text(`category.${id}`)));
+      h('img', { src: `images/category_${id}.svg`, alt: '' }), text(`category.${id}`)));
   };
   const showSelection = () => {
     boxes.mixed.checked = settings.isMixed;
@@ -176,8 +176,8 @@ function setupScreen() {
   };
   const categories = [
     // Turning it off brings the earlier selection back.
-    categoryTile('mixed', CATEGORIES, (isOn) => { settings.isMixed = isOn; }),
-    ...CATEGORIES.map((category) => categoryTile(category, [category], (isOn) => {
+    categoryTile('mixed', (isOn) => { settings.isMixed = isOn; }),
+    ...CATEGORIES.map((category) => categoryTile(category, (isOn) => {
       const selected = settings.isMixed ? [] : settings.categories;
       settings.isMixed = false;
       settings.categories = CATEGORIES.filter((id) => (id === category ? isOn : selected.includes(id)));
